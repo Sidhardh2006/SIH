@@ -1,0 +1,172 @@
+﻿@import "tw-animate-css";
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 240 10% 98%;
+    --foreground: 240 10% 3.9%;
+    --card: 0 0% 100%;
+    --card-foreground: 240 10% 3.9%;
+    --popover: 0 0% 100%;
+    --popover-foreground: 240 10% 3.9%;
+    --primary: 246 80% 60%;
+    --primary-foreground: 0 0% 98%;
+    --secondary: 240 4.8% 95.9%;
+    --secondary-foreground: 240 5.9% 10%;
+    --muted: 240 4.8% 95.9%;
+    --muted-foreground: 240 3.8% 46.1%;
+    --accent: 246 80% 96%;
+    --accent-foreground: 246 80% 40%;
+    --destructive: 0 84.2% 60.2%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 5.9% 90%;
+    --input: 240 5.9% 90%;
+    --ring: 246 80% 60%;
+    --radius: 0.75rem;
+  }
+
+  .dark, [data-theme="dark"], [data-theme="midnight"] {
+    --background: 240 10% 3.9%;
+    --foreground: 0 0% 98%;
+    --card: 240 10% 6.5%;
+    --card-foreground: 0 0% 98%;
+    --popover: 240 10% 6.5%;
+    --popover-foreground: 0 0% 98%;
+    --primary: 246 83% 65%;
+    --primary-foreground: 0 0% 100%;
+    --secondary: 240 3.7% 15.9%;
+    --secondary-foreground: 0 0% 98%;
+    --muted: 240 3.7% 15.9%;
+    --muted-foreground: 240 5% 64.9%;
+    --accent: 246 83% 20%;
+    --accent-foreground: 246 83% 75%;
+    --destructive: 0 62.8% 30.6%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 240 3.7% 18%;
+    --input: 240 3.7% 18%;
+    --ring: 246 83% 65%;
+  }
+
+  [data-theme="cyberpunk"] {
+    --background: 280 40% 5%;
+    --foreground: 300 20% 98%;
+    --card: 280 35% 8%;
+    --card-foreground: 300 20% 98%;
+    --popover: 280 35% 8%;
+    --popover-foreground: 300 20% 98%;
+    --primary: 185 96% 50%;
+    --primary-foreground: 280 50% 5%;
+    --secondary: 280 30% 16%;
+    --secondary-foreground: 300 20% 98%;
+    --muted: 280 30% 14%;
+    --muted-foreground: 280 20% 65%;
+    --accent: 320 90% 55%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 85% 60%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 280 35% 20%;
+    --input: 280 35% 20%;
+    --ring: 185 96% 50%;
+  }
+
+  [data-theme="sunset"] {
+    --background: 20 25% 6%;
+    --foreground: 30 40% 98%;
+    --card: 20 22% 10%;
+    --card-foreground: 30 40% 98%;
+    --popover: 20 22% 10%;
+    --popover-foreground: 30 40% 98%;
+    --primary: 25 95% 58%;
+    --primary-foreground: 20 30% 5%;
+    --secondary: 20 20% 18%;
+    --secondary-foreground: 30 40% 98%;
+    --muted: 20 20% 16%;
+    --muted-foreground: 25 25% 65%;
+    --accent: 350 85% 60%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 80% 55%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 20 22% 20%;
+    --input: 20 22% 20%;
+    --ring: 25 95% 58%;
+  }
+
+  [data-theme="aurora"] {
+    --background: 165 40% 5%;
+    --foreground: 160 30% 98%;
+    --card: 165 35% 8%;
+    --card-foreground: 160 30% 98%;
+    --popover: 165 35% 8%;
+    --popover-foreground: 160 30% 98%;
+    --primary: 158 80% 48%;
+    --primary-foreground: 165 50% 5%;
+    --secondary: 165 30% 15%;
+    --secondary-foreground: 160 30% 98%;
+    --muted: 165 30% 14%;
+    --muted-foreground: 165 20% 65%;
+    --accent: 175 80% 45%;
+    --accent-foreground: 0 0% 100%;
+    --destructive: 0 80% 55%;
+    --destructive-foreground: 0 0% 98%;
+    --border: 165 35% 18%;
+    --input: 165 35% 18%;
+    --ring: 158 80% 48%;
+  }
+
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-background text-foreground transition-colors duration-300;
+  }
+}
+
+/* Custom interactive styling & animations */
+@keyframes float {
+  0%, 100% { transform: translateY(0px); }
+  50% { transform: translateY(-8px); }
+}
+
+@keyframes pulseGlow {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.8; transform: scale(1.05); }
+}
+
+.animate-float {
+  animation: float 4s ease-in-out infinite;
+}
+
+.animate-glow {
+  animation: pulseGlow 6s ease-in-out infinite;
+}
+
+/* Glassmorphism utility */
+.glass-panel {
+  background: hsl(var(--card) / 0.7);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border: 1px solid hsl(var(--border) / 0.8);
+}
+
+.interactive-card {
+  transition: all 0.2s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.interactive-card:hover {
+  transform: translateY(-2px);
+  border-color: hsl(var(--primary) / 0.4);
+  box-shadow: 0 8px 24px -6px hsl(var(--primary) / 0.12);
+}
+.interactive-card:active {
+  transform: translateY(0px) scale(0.99);
+}
+
+/* Tactile button press animations */
+.btn-tactile {
+  transition: all 0.15s cubic-bezier(0.16, 1, 0.3, 1);
+}
+.btn-tactile:active {
+  transform: scale(0.96);
+  filter: brightness(0.92);
+}
