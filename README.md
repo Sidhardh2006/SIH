@@ -38,8 +38,10 @@
 - **Styling**: [Tailwind CSS](https://tailwindcss.com/) & [Tailwind Animate](https://github.com/jamiebuilds/tailwindcss-animate)
 - **Components**: [shadcn/ui](https://ui.shadcn.com/) / [Radix UI](https://www.radix-ui.com/) Primitives
 - **Icons**: [Lucide React](https://lucide.dev/)
-- **State & Data Fetching**: [TanStack Query v5](https://tanstack.com/query/latest) & React Hooks
+- **State Management**: React Context API (`SessionContext`) with `localStorage` persistence
+- **Data Fetching**: Native `fetch` API client modules (`src/lib/api/`)
 - **Forms & Validation**: [React Hook Form](https://react-hook-form.com/) & [Zod](https://zod.dev/)
+- **Backend**: [FastAPI](https://fastapi.tiangolo.com/) (Python) with ChromaDB & Ollama (local LLM)
 
 ---
 
@@ -49,7 +51,9 @@
 SIH/
 ├── .gitignore
 ├── README.md
+├── backend_integration_guide.md   # FastAPI backend API contract & integration guide
 └── frontend/
+    ├── .env.local                 # Local environment config (API URL)
     ├── package.json
     ├── tsconfig.json
     ├── tailwind.config.js
@@ -57,7 +61,7 @@ SIH/
     └── src/
         ├── app/
         │   ├── page.tsx               # Landing page & feature showcase
-        │   ├── layout.tsx             # Root layout & theme provider
+        │   ├── layout.tsx             # Root layout, theme & SessionProvider
         │   ├── globals.css            # Tailwind theme tokens & base styles
         │   ├── chat/                  # AI Studio & interactive generation
         │   │   ├── page.tsx           # Studio workspace
@@ -73,9 +77,15 @@ SIH/
         │   ├── onboarding/            # Stepper workflows for user profiling
         │   ├── ui/                    # Reusable shadcn/ui components
         │   └── ThemeToggle.tsx        # Dark/Light mode switcher
+        ├── context/
+        │   └── SessionContext.tsx     # Global session state, API orchestration & mock fallbacks
         ├── lib/
         │   ├── utils.ts               # Class merging & utility helpers
-        │   └── mock-data.ts           # Demo datasets & sample generations
+        │   ├── mock-data.ts           # Demo datasets & offline fallback generator
+        │   └── api/
+        │       ├── auth.ts            # Login, register & user profile API client
+        │       ├── generation.ts      # Content generation & regeneration API client
+        │       └── knowledge-bases.ts # Knowledge base creation & listing API client
         └── types/
             ├── generation.ts          # Output format & generation schema
             └── user.ts                # User profile & preferences schema
@@ -87,10 +97,19 @@ SIH/
 
 ### Prerequisites
 
+**Frontend:**
 - **Node.js**: `v18.18.0` or later (Node 20+ recommended)
 - **Package Manager**: `npm`, `yarn`, `pnpm`, or `bun`
 
-### Installation & Setup
+**Backend (for live AI generation):**
+- **Python**: `3.10+`
+- **Ollama**: Running locally on `http://localhost:11434` with `llama3:latest` and `nomic-embed-text:latest` models pulled
+- **Tesseract OCR**: Installed and on system `PATH` (for image/PDF ingestion)
+- **Poppler**: `pdftoppm` or `pdfimages` on system `PATH` (for scanned PDF parsing)
+
+> **Note**: The frontend works fully in **offline/mock mode** if the backend is not running. All generation results will be simulated locally.
+
+### Frontend Setup
 
 1. **Clone the repository:**
    ```bash
@@ -103,13 +122,47 @@ SIH/
    npm install
    ```
 
-3. **Start the development server:**
+3. **Configure environment** (optional — defaults to `http://localhost:8000`):
+   ```bash
+   # frontend/.env.local (already included in the repo)
+   NEXT_PUBLIC_API_URL=http://localhost:8000
+   ```
+
+4. **Start the development server:**
    ```bash
    npm run dev
    ```
 
-4. **Open the application:**
+5. **Open the application:**
    Navigate to [http://localhost:3000](http://localhost:3000) in your browser.
+
+### Backend Setup
+
+Refer to the FastAPI backend repository or ask your backend teammate to start the server:
+```bash
+# From the backend project directory
+uvicorn main:app --host 0.0.0.0 --port 8000 --reload
+```
+
+Once the backend is running on port `8000`, the frontend will automatically route all API calls to it and display real AI-generated content.
+
+---
+
+## 🔌 Backend API Integration
+
+The frontend communicates with a local [FastAPI](https://fastapi.tiangolo.com/) backend via REST. All API contracts are documented in [`backend_integration_guide.md`](./backend_integration_guide.md).
+
+| Endpoint | Description |
+| :--- | :--- |
+| `GET /api/health/` | Backend health check |
+| `POST /api/auth/register` | Create a new user account |
+| `POST /api/auth/login` | Log in and retrieve a JWT token |
+| `GET /api/auth/me` | Fetch the current authenticated user |
+| `POST /api/knowledge-bases/` | Upload files and create a new Knowledge Base |
+| `GET /api/knowledge-bases/` | List all registered Knowledge Bases |
+| `POST /api/generation/` | Run scoped RAG content generation |
+| `GET /api/generation/{id}` | Retrieve a past generation result |
+| `POST /api/generation/regenerate` | Regenerate a specific output format |
 
 ---
 
