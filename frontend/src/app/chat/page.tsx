@@ -5,8 +5,8 @@ import { useRouter } from "next/navigation";
 import { ChatSidebar } from "@/components/chat/ChatSidebar";
 import { ChatInputBar } from "@/components/chat/ChatInputBar";
 import { Sparkles, FileText, Linkedin, Twitter, Video, BarChart2, Presentation, Loader2 } from "lucide-react";
-import { createSession } from "@/lib/mock-data";
 import type { OutputFormat, GenerationParameters } from "@/types/generation";
+import { useSession } from "@/context/SessionContext";
 
 const SUGGESTIONS = [
   { icon: Linkedin, label: "LinkedIn post about AI in India", format: "linkedin" as OutputFormat, prompt: "India's digital economy is set to hit $1 trillion by 2026 and AI is the engine driving content transformation across tier 2 and tier 3 cities.", color: "text-blue-400" },
@@ -20,28 +20,25 @@ const SUGGESTIONS = [
 export default function ChatPage() {
   const router = useRouter();
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
+  const { createSession, isGenerating } = useSession();
 
-  const handleSend = (params: {
+  const handleSend = async (params: {
     content: string;
     formats: OutputFormat[];
     parameters: GenerationParameters;
+    files?: File[];
   }) => {
-    setIsGenerating(true);
-    const newSession = createSession({
+    const newSession = await createSession({
       content: params.content,
       formats: params.formats,
       parameters: params.parameters,
-      sourceType: "text",
+      files: params.files,
     });
-    setTimeout(() => {
-      router.push(`/chat/${newSession.id}`);
-    }, 600);
+    router.push(`/chat/${newSession.id}`);
   };
 
-  const handleSuggestionClick = (item: typeof SUGGESTIONS[0]) => {
-    setIsGenerating(true);
-    const newSession = createSession({
+  const handleSuggestionClick = async (item: typeof SUGGESTIONS[0]) => {
+    const newSession = await createSession({
       content: item.prompt,
       formats: [item.format],
       parameters: {
@@ -50,11 +47,8 @@ export default function ChatPage() {
         language: "English",
         detailLevel: "standard",
       },
-      sourceType: "text",
     });
-    setTimeout(() => {
-      router.push(`/chat/${newSession.id}`);
-    }, 400);
+    router.push(`/chat/${newSession.id}`);
   };
 
   return (

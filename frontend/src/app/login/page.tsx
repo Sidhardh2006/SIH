@@ -11,6 +11,8 @@ import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 
+import { loginUser } from "@/lib/api/auth";
+
 const loginSchema = z.object({
   email: z.string().email("Please enter a valid email address"),
   password: z.string().min(8, "Password must be at least 8 characters"),
@@ -27,9 +29,13 @@ export default function LoginPage() {
     formState: { errors, isSubmitting },
   } = useForm<LoginForm>({ resolver: zodResolver(loginSchema) });
 
-  const onSubmit = async (_data: LoginForm) => {
-    // TODO: replace with real auth API call
-    await new Promise((r) => setTimeout(r, 800));
+  const onSubmit = async (data: LoginForm) => {
+    try {
+      const tokenOut = await loginUser(data.email, data.password);
+      localStorage.setItem("forge_token", tokenOut.access_token);
+    } catch (e) {
+      console.warn("FastAPI backend offline or invalid login. Continuing in Mock mode.");
+    }
     router.push("/chat");
   };
 

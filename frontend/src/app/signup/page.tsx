@@ -16,6 +16,7 @@ import { UsageStep } from "@/components/onboarding/UsageStep";
 import { ExperienceStep } from "@/components/onboarding/ExperienceStep";
 import type { UserRole, ExperienceLevel } from "@/types/user";
 import type { OutputFormat } from "@/types/generation";
+import { registerUser } from "@/lib/api/auth";
 
 const accountSchema = z.object({
   name: z.string().min(2, "Name must be at least 2 characters"),
@@ -39,6 +40,7 @@ export default function SignupPage() {
     handleSubmit,
     formState: { errors },
     trigger,
+    getValues,
   } = useForm<AccountForm>({ resolver: zodResolver(accountSchema) });
 
   const handleNext = async () => {
@@ -50,7 +52,12 @@ export default function SignupPage() {
     if (step === 2 && usage.length === 0) return;
     if (step === 3) {
       // Final step — save profile and redirect
-      // TODO: replace with real API call
+      try {
+        const { email, password, name } = getValues();
+        await registerUser(email, password, name);
+      } catch (e) {
+        console.warn("FastAPI backend offline or registration failed. Continuing in Mock mode.");
+      }
       router.push("/chat");
       return;
     }

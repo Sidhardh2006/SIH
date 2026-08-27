@@ -14,6 +14,7 @@ interface ChatInputBarProps {
     content: string;
     formats: OutputFormat[];
     parameters: GenerationParameters;
+    files?: File[];
   }) => void;
   disabled?: boolean;
 }
@@ -27,7 +28,11 @@ const DEFAULT_PARAMS: GenerationParameters = {
   contentStyle: "",
 };
 
-type Attachment = { type: "document" | "image" | "video" | "url"; label: string };
+type Attachment = {
+  type: "document" | "image" | "video" | "url";
+  label: string;
+  file?: File;
+};
 
 export function ChatInputBar({ onSend, disabled }: ChatInputBarProps) {
   const [text, setText] = useState("");
@@ -37,13 +42,16 @@ export function ChatInputBar({ onSend, disabled }: ChatInputBarProps) {
   const [urlInput, setUrlInput] = useState("");
   const [showUrlInput, setShowUrlInput] = useState(false);
   const textareaRef = useRef<HTMLTextAreaElement>(null);
+  
+  const fileInputRef = useRef<HTMLInputElement>(null);
+  const [activeUploadType, setActiveUploadType] = useState<"document" | "image" | "video">("document");
 
   const canSend = (text.trim().length > 0 || attachments.length > 0) && formats.length > 0 && !disabled;
 
   const handleSend = () => {
     if (!canSend) return;
-    // TODO: replace with TanStack Query call to POST /api/generate
-    onSend?.({ content: text.trim(), formats, parameters: params });
+    const files = attachments.map((a) => a.file).filter((f): f is File => !!f);
+    onSend?.({ content: text.trim(), formats, parameters: params, files });
     setText("");
     setAttachments([]);
   };
@@ -55,8 +63,8 @@ export function ChatInputBar({ onSend, disabled }: ChatInputBarProps) {
     }
   };
 
-  const addAttachment = (type: Attachment["type"], label: string) => {
-    setAttachments((a) => [...a, { type, label }]);
+  const addAttachment = (type: Attachment["type"], label: string, file?: File) => {
+    setAttachments((a) => [...a, { type, label, file }]);
   };
 
   const removeAttachment = (i: number) =>
@@ -65,9 +73,28 @@ export function ChatInputBar({ onSend, disabled }: ChatInputBarProps) {
   const handleUrlAdd = () => {
     if (urlInput.trim()) {
       addAttachment("url", urlInput.trim());
-      setUrlInput("");
+      urlInput && setUrlInput("");
       setShowUrlInput(false);
     }
+  };
+
+  const handleUploadClick = (type: "document" | "image" | "video") => {
+    setActiveUploadType(type);
+    if (fileInputRef.current) {
+      if (type === "image") fileInputRef.current.accept = "image/*";
+      else if (type === "video") fileInputRef.current.accept = "video/*";
+      else fileInputRef.current.accept = ".pdf,.doc,.docx,.txt,.csv";
+      fileInputRef.current.click();
+    }
+  };
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    if (e.target.files) {
+      Array.from(e.target.files).forEach((file) => {
+        addAttachment(activeUploadType, file.name, file);
+      });
+    }
+    e.target.value = "";
   };
 
   return (
@@ -117,11 +144,19 @@ export function ChatInputBar({ onSend, disabled }: ChatInputBarProps) {
 
           {/* Bottom toolbar */}
           <div className="px-3 pb-3 space-y-2.5">
+            {/* Hidden file input */}
+            <input
+              type="file"
+              ref={fileInputRef}
+              className="hidden"
+              onChange={handleFileChange}
+              multiple
+            />
             {/* Attachment icons */}
             <div className="flex items-center gap-1">
               <button
                 type="button"
-                onClick={() => addAttachment("document", "document.pdf")}
+                onClick={() => handleUploadClick("document")}
                 className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 title="Attach document"
               >
@@ -129,7 +164,7 @@ export function ChatInputBar({ onSend, disabled }: ChatInputBarProps) {
               </button>
               <button
                 type="button"
-                onClick={() => addAttachment("image", "image.png")}
+                onClick={() => handleUploadClick("image")}
                 className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 title="Attach image"
               >
@@ -137,7 +172,7 @@ export function ChatInputBar({ onSend, disabled }: ChatInputBarProps) {
               </button>
               <button
                 type="button"
-                onClick={() => addAttachment("video", "video.mp4")}
+                onClick={() => handleUploadClick("video")}
                 className="p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted transition-colors"
                 title="Attach video"
               >

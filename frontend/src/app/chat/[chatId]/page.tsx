@@ -6,8 +6,9 @@ import { notFound } from "next/navigation";
 import { ChatSidebar } from "@/components/chat/ChatSidebar";
 import { ChatMessageList } from "@/components/chat/ChatMessageList";
 import { ChatInputBar } from "@/components/chat/ChatInputBar";
-import { getSessionById, createSession } from "@/lib/mock-data";
+import { getSessionById } from "@/lib/mock-data";
 import type { OutputFormat, GenerationParameters } from "@/types/generation";
+import { useSession } from "@/context/SessionContext";
 
 interface ChatSessionPageProps {
   params: Promise<{ chatId: string }>;
@@ -16,28 +17,35 @@ interface ChatSessionPageProps {
 export default function ChatSessionPage({ params }: ChatSessionPageProps) {
   const router = useRouter();
   const { chatId } = use(params);
-  const session = getSessionById(chatId);
+  const { sessions, createSession, isGenerating } = useSession();
+  
   const [sidebarCollapsed, setSidebarCollapsed] = useState(false);
-  const [isGenerating, setIsGenerating] = useState(false);
+
+  const session = sessions.find((s) => s.id === chatId);
+
+  if (sessions.length === 0) {
+    return (
+      <div className="flex h-screen items-center justify-center bg-background text-muted-foreground text-xs font-medium">
+        Loading workspace sessions...
+      </div>
+    );
+  }
 
   if (!session) notFound();
 
-  const handleSend = (newParams: {
+  const handleSend = async (newParams: {
     content: string;
     formats: OutputFormat[];
     parameters: GenerationParameters;
+    files?: File[];
   }) => {
-    setIsGenerating(true);
-    const newSession = createSession({
+    const newSession = await createSession({
       content: newParams.content,
       formats: newParams.formats,
       parameters: newParams.parameters,
-      sourceType: "text",
+      files: newParams.files,
     });
-    setTimeout(() => {
-      setIsGenerating(false);
-      router.push(`/chat/${newSession.id}`);
-    }, 600);
+    router.push(`/chat/${newSession.id}`);
   };
 
   return (

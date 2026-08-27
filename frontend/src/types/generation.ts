@@ -17,6 +17,7 @@ export type GenerationParameters = {
   detailLevel?: "brief" | "standard" | "detailed";
   objective?: string;
   contentStyle?: string;
+  knowledgeBaseId?: string;
 };
 
 // --- Per-format output shapes (Section 12 of architecture doc) ---

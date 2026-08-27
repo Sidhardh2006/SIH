@@ -5,34 +5,32 @@ import Link from "next/link";
 import { Sparkles, LayoutDashboard, Plus } from "lucide-react";
 import { LibraryFilterTabs } from "@/components/dashboard/LibraryFilterTabs";
 import { LibraryGrid } from "@/components/dashboard/LibraryGrid";
-import { MOCK_SESSIONS, MOCK_USER } from "@/lib/mock-data";
+import { MOCK_USER } from "@/lib/mock-data";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import type { OutputFormat } from "@/types/generation";
+import type { OutputFormat, ChatSession } from "@/types/generation";
+import { useSession } from "@/context/SessionContext";
 
 type FilterValue = "all" | OutputFormat;
 
-// Build counts map
-function buildCounts() {
-  const counts: Partial<Record<FilterValue, number>> = { all: MOCK_SESSIONS.length };
-  for (const s of MOCK_SESSIONS) {
+export default function DashboardPage() {
+  const { sessions } = useSession();
+  const [filter, setFilter] = useState<FilterValue>("all");
+
+  // Build counts map
+  const counts: Partial<Record<FilterValue, number>> = { all: sessions.length };
+  for (const s of sessions) {
     for (const f of s.requestedFormats) {
       counts[f] = (counts[f] ?? 0) + 1;
     }
   }
-  return counts;
-}
-
-export default function DashboardPage() {
-  const [filter, setFilter] = useState<FilterValue>("all");
-  const counts = buildCounts();
 
   const filtered = filter === "all"
-    ? MOCK_SESSIONS
-    : MOCK_SESSIONS.filter((s) => s.requestedFormats.includes(filter as OutputFormat));
+    ? sessions
+    : sessions.filter((s) => s.requestedFormats.includes(filter as OutputFormat));
 
   // Stats
-  const totalFormats = MOCK_SESSIONS.flatMap((s) => s.requestedFormats).length;
+  const totalFormats = sessions.flatMap((s) => s.requestedFormats).length;
   const mostUsedFormat = Object.entries(counts)
     .filter(([k]) => k !== "all")
     .sort((a, b) => (b[1] ?? 0) - (a[1] ?? 0))[0]?.[0];
@@ -71,7 +69,7 @@ export default function DashboardPage() {
         {/* Stats strip */}
         <div className="grid grid-cols-3 gap-4">
           {[
-            { label: "Total generations", value: MOCK_SESSIONS.length.toString() },
+            { label: "Total generations", value: sessions.length.toString() },
             { label: "Output formats generated", value: totalFormats.toString() },
             { label: "Most used format", value: mostUsedFormat ? mostUsedFormat.replace("_", " ") : "—" },
           ].map((stat) => (

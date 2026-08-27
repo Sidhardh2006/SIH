@@ -9,10 +9,11 @@ import {
   ChevronLeft, ChevronRight, User,
 } from "lucide-react";
 import { cn, formatRelativeDate, truncate } from "@/lib/utils";
-import { MOCK_SESSIONS, MOCK_USER } from "@/lib/mock-data";
+import { MOCK_USER } from "@/lib/mock-data";
 import { Button } from "@/components/ui/button";
 import { ThemeToggle } from "@/components/ThemeToggle";
-import type { OutputFormat } from "@/types/generation";
+import type { OutputFormat, ChatSession } from "@/types/generation";
+import { useSession } from "@/context/SessionContext";
 
 const FORMAT_ICON: Record<OutputFormat, React.ElementType> = {
   video: Video,
@@ -30,8 +31,8 @@ interface ChatSidebarProps {
 }
 
 // Group sessions by relative date
-function groupByDate(sessions: typeof MOCK_SESSIONS) {
-  const groups: { label: string; items: typeof MOCK_SESSIONS }[] = [];
+function groupByDate(sessions: ChatSession[]) {
+  const groups: { label: string; items: ChatSession[] }[] = [];
   const labels: string[] = [];
   for (const s of sessions) {
     const label = formatRelativeDate(s.createdAt);
@@ -46,7 +47,8 @@ function groupByDate(sessions: typeof MOCK_SESSIONS) {
 
 export function ChatSidebar({ collapsed = false, onToggle }: ChatSidebarProps) {
   const pathname = usePathname();
-  const groups = groupByDate(MOCK_SESSIONS);
+  const { sessions } = useSession();
+  const groups = groupByDate(sessions);
 
   return (
     <aside

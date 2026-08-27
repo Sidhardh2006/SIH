@@ -8,6 +8,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import type { GenerationParameters } from "@/types/generation";
 import { cn } from "@/lib/utils";
+import { useSession } from "@/context/SessionContext";
 
 interface GenerationSettingsPopoverProps {
   value: GenerationParameters;
@@ -21,6 +22,8 @@ const DETAIL_LEVELS = [
 ] as const;
 
 export function GenerationSettingsPopover({ value, onChange }: GenerationSettingsPopoverProps) {
+  const { knowledgeBases } = useSession();
+
   const set = (key: keyof GenerationParameters, val: string) =>
     onChange({ ...value, [key]: val });
 
@@ -37,12 +40,27 @@ export function GenerationSettingsPopover({ value, onChange }: GenerationSetting
         </button>
       </PopoverTrigger>
       <PopoverContent
-        className="w-80 p-4 bg-card border-border rounded-xl"
+        className="w-80 p-4 bg-card border-border rounded-xl max-h-[400px] overflow-y-auto"
         align="end"
         sideOffset={8}
       >
         <p className="text-sm font-semibold text-foreground mb-3">Generation Settings</p>
         <div className="space-y-4">
+          <div className="space-y-1.5">
+            <Label className="text-xs text-muted-foreground">Knowledge Base Source</Label>
+            <select
+              value={value.knowledgeBaseId || "default"}
+              onChange={(e) => set("knowledgeBaseId", e.target.value)}
+              className="w-full h-8 text-xs bg-background border border-border rounded-md px-2 text-foreground focus:ring-1 focus:ring-primary focus:outline-none"
+            >
+              <option value="default">Default Collection</option>
+              {knowledgeBases.filter((kb) => kb.id !== "default").map((kb) => (
+                <option key={kb.id} value={kb.id}>
+                  {kb.name} ({kb.file_count} {kb.file_count === 1 ? "file" : "files"})
+                </option>
+              ))}
+            </select>
+          </div>
           <div className="space-y-1.5">
             <Label className="text-xs text-muted-foreground">Target Audience</Label>
             <Input
